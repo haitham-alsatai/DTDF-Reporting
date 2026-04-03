@@ -1,0 +1,93 @@
+description <https://bentleyjoakes.github.io/incubator/incubator_pt#> as incubator_pt {
+	
+	uses <https://bentleyjoakes.github.io/DTDF/vocab/DTDFVocab#> as DTDFVocab
+	uses <https://bentleyjoakes.github.io/DTDF/vocab/base#> as base
+	extends <https://bentleyjoakes.github.io/DTDF/desc/baseDesc#> as baseDesc
+	
+	// C1: System under study
+	instance pt : DTDFVocab:SystemUnderStudy [
+		DTDFVocab:hasSystem orthogonal_turning_cell
+		DTDFVocab:hasAgent machine_operator
+		DTDFVocab:hasEnvironment machining_environment
+		base:desc "An orthogonal turning setup on a Mazak QT-Nexus-200 lathe used to monitor chatter and support safer machining decisions."
+	]
+	
+	instance orthogonal_turning_cell : DTDFVocab:System [
+		DTDFVocab:purpose "perform orthogonal turning while monitoring cutting stability and chatter evolution"
+		DTDFVocab:multiplicity 1
+		base:contains mazak_lathe, chuck, spindle_drive, feed_axis, workpiece, cutting_tool
+	]
+	
+	// C2: Acting components
+	instance spindle_drive : DTDFVocab:ActingComponent [
+		base:desc "Drives spindle rotation and can be slowed down when instability is confirmed"
+	]
+	instance feed_axis : DTDFVocab:ActingComponent [
+		base:desc "Executes the tool feed motion during the turning pass"
+	]
+	instance emergency_stop_interface : DTDFVocab:ActingComponent [
+		base:desc "Stops the experiment when the instability trend remains unsafe"
+	]
+	
+	// C3: Physical sensing components
+	instance accelerometer : DTDFVocab:SensingComponent
+	instance dynamometer : DTDFVocab:SensingComponent
+	instance microphone : DTDFVocab:SensingComponent
+	
+	// C4: Physical-to-virtual interaction
+	instance accel_chunks_trans : DTDFVocab:DataTransmitted [
+		DTDFVocab:producedFrom accelerometer
+		DTDFVocab:hasTimeScale baseDesc:rt
+		DTDFVocab:IsAutomatic true
+		base:desc "Streaming acceleration chunks published to RabbitMQ for FFT processing"
+	]
+	instance cutting_force_trans : DTDFVocab:DataTransmitted [
+		DTDFVocab:producedFrom dynamometer
+		DTDFVocab:hasTimeScale baseDesc:rt
+		DTDFVocab:IsAutomatic true
+		base:desc "Force measurements captured from the machining process"
+	]
+	instance acoustic_signal_trans : DTDFVocab:DataTransmitted [
+		DTDFVocab:producedFrom microphone
+		DTDFVocab:hasTimeScale baseDesc:rt
+		DTDFVocab:IsAutomatic true
+		base:desc "Sound measurements used to observe chatter behavior"
+	]
+	instance process_context_trans : DTDFVocab:DataTransmitted [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		DTDFVocab:IsAutomatic true
+		base:desc "Average width of cut and spindle speed context sent with each run"
+	]
+	instance movement_state_trans : DTDFVocab:DataTransmitted [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		DTDFVocab:IsAutomatic true
+		base:desc "Movement and position values used by the Godot visualization"
+	]
+	
+	instance machine_operator : DTDFVocab:Agent [
+		base:desc "Starts runs, observes the dashboard, and reviews DT recommendations"
+	]
+	
+	instance machining_environment : DTDFVocab:Environment [
+		base:contains workshop_air, machine_bed
+	]
+	instance workshop_air : DTDFVocab:Component [
+		base:desc "Ambient shop-floor air surrounding the machine"
+	]
+	instance machine_bed : DTDFVocab:Component [
+		base:desc "Mechanical support structure for the lathe setup"
+	]
+	
+	instance mazak_lathe : DTDFVocab:SystemComponent [
+		base:desc "Mazak QT-Nexus-200 lathe used for the orthogonal turning experiment"
+	]
+	instance chuck : DTDFVocab:SystemComponent [
+		base:desc "Workholding component that grips the workpiece"
+	]
+	instance workpiece : DTDFVocab:SystemComponent [
+		base:desc "Cylindrical metal sample, such as AL 7075, being machined"
+	]
+	instance cutting_tool : DTDFVocab:SystemComponent [
+		base:desc "Single-point insert used to cut the workpiece"
+	]
+}

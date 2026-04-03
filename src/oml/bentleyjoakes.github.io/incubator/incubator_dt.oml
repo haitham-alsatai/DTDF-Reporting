@@ -1,0 +1,236 @@
+description <https://bentleyjoakes.github.io/incubator/incubator_dt#> as incubator {
+
+	uses <https://bentleyjoakes.github.io/DTDF/vocab/DTDFVocab#> as DTDFVocab
+	
+	uses <https://bentleyjoakes.github.io/DTDF/vocab/base#> as base
+	extends <https://bentleyjoakes.github.io/DTDF/desc/baseDesc#> as baseDesc
+	extends <https://bentleyjoakes.github.io/incubator/incubator_pt#> as pt
+	
+	instance IncubatorDT : DTDFVocab:DigitalTwin [
+		DTDFVocab:purpose "monitor orthogonal turning stability and support adaptive spindle-speed decisions"
+		DTDFVocab:multiplicity 1
+	]
+	
+	// SERVICES (C6)
+	instance fft_service : DTDFVocab:Service [
+		DTDFVocab:provides fft_peak_insight
+		DTDFVocab:atStage baseDesc:operation
+	]
+	instance stability_check_service : DTDFVocab:Service [
+		DTDFVocab:provides stability_trend_insight
+		DTDFVocab:atStage baseDesc:operation
+	]
+	instance pt_reconfiguration_service : DTDFVocab:Service [
+		DTDFVocab:provides spindle_speed_adaptation
+		DTDFVocab:provides emergency_stop_action
+		DTDFVocab:atStage baseDesc:operation
+	]
+	instance real_time_viz_service : DTDFVocab:Service [
+		DTDFVocab:provides real_time_viz
+		DTDFVocab:atStage baseDesc:operation
+		DTDFVocab:HasVisualization true
+	]
+	instance dashboard_service : DTDFVocab:Service [
+		DTDFVocab:provides dashboard
+		DTDFVocab:atStage baseDesc:operation
+		DTDFVocab:HasVisualization true
+	]
+	instance prediction_service : DTDFVocab:Service [
+		DTDFVocab:provides prediction_insight
+		DTDFVocab:atStage baseDesc:operation
+	]
+	instance influx_logger_service : DTDFVocab:Service [
+		DTDFVocab:provides historical_data_insight
+		DTDFVocab:atStage baseDesc:operation
+	]
+	instance emergency_stop_verification_service : DTDFVocab:Service [
+		DTDFVocab:provides emergency_stop_verification
+		DTDFVocab:atStage baseDesc:operation
+	]
+	instance spindle_speed_verification_service : DTDFVocab:Service [
+		DTDFVocab:provides spindle_speed_verification
+		DTDFVocab:atStage baseDesc:operation
+	]
+	
+	// ENABLERS (C11)
+	instance rabbit_mq : DTDFVocab:Enabler [
+		DTDFVocab:IsCommEnabler true
+		DTDFVocab:enables fft_service
+		DTDFVocab:enables stability_check_service
+		DTDFVocab:enables pt_reconfiguration_service
+		DTDFVocab:enables real_time_viz_service
+		DTDFVocab:enables dashboard_service
+		DTDFVocab:enables emergency_stop_verification_service
+		DTDFVocab:enables spindle_speed_verification_service
+		DTDFVocab:enables influx_logger_service
+	]
+	instance influx_db : DTDFVocab:Enabler [
+		DTDFVocab:enables dashboard_service
+		DTDFVocab:enables prediction_service
+		DTDFVocab:enables influx_logger_service
+	]
+	instance docker : DTDFVocab:Enabler [
+		DTDFVocab:enables dashboard_service
+		DTDFVocab:enables influx_logger_service
+	]
+	instance godot : DTDFVocab:Enabler [
+		DTDFVocab:enables real_time_viz_service
+	]
+	instance dash_plotly : DTDFVocab:Enabler [
+		DTDFVocab:enables dashboard_service
+		DTDFVocab:enables prediction_service
+	]
+	instance websocket_bridge : DTDFVocab:Enabler [
+		DTDFVocab:enables real_time_viz_service
+		DTDFVocab:enables emergency_stop_verification_service
+		DTDFVocab:enables spindle_speed_verification_service
+	]
+	instance python_runtime : DTDFVocab:Enabler [
+		DTDFVocab:enables fft_service
+		DTDFVocab:enables stability_check_service
+		DTDFVocab:enables pt_reconfiguration_service
+		DTDFVocab:enables prediction_service
+		DTDFVocab:enables influx_logger_service
+	]
+	
+	// MODELS / DATA
+	instance one_dof_model : DTDFVocab:Model [
+		DTDFVocab:inputTo python_runtime
+		DTDFVocab:inputTo dash_plotly
+	]
+	instance fft_model : DTDFVocab:Model [
+		DTDFVocab:inputTo python_runtime
+	]
+	instance stability_trend_model : DTDFVocab:Model [
+		DTDFVocab:inputTo python_runtime
+	]
+	instance regression_prediction_model : DTDFVocab:Model [
+		DTDFVocab:inputTo dash_plotly
+		DTDFVocab:inputTo python_runtime
+	]
+	instance process_model : DTDFVocab:Model [
+		DTDFVocab:inputTo python_runtime
+	]
+	instance acceleration_stream : DTDFVocab:Data [
+		DTDFVocab:inputTo rabbit_mq
+		DTDFVocab:inputTo influx_db
+		DTDFVocab:fromData pt:accel_chunks_trans
+	]
+	instance cutting_force_stream : DTDFVocab:Data [
+		DTDFVocab:inputTo rabbit_mq
+		DTDFVocab:inputTo influx_db
+		DTDFVocab:fromData pt:cutting_force_trans
+	]
+	instance acoustic_signal_stream : DTDFVocab:Data [
+		DTDFVocab:inputTo rabbit_mq
+		DTDFVocab:fromData pt:acoustic_signal_trans
+	]
+	instance process_context_stream : DTDFVocab:Data [
+		DTDFVocab:inputTo rabbit_mq
+		DTDFVocab:inputTo websocket_bridge
+		DTDFVocab:inputTo influx_db
+		DTDFVocab:fromData pt:process_context_trans
+	]
+	instance movement_stream : DTDFVocab:Data [
+		DTDFVocab:inputTo rabbit_mq
+		DTDFVocab:inputTo websocket_bridge
+		DTDFVocab:fromData pt:movement_state_trans
+	]
+	instance fft_peak_history : DTDFVocab:Data [
+		DTDFVocab:inputTo influx_db
+		DTDFVocab:inputTo dash_plotly
+	]
+	instance stability_history : DTDFVocab:Data [
+		DTDFVocab:inputTo influx_db
+		DTDFVocab:inputTo dash_plotly
+	]
+	instance verification_events : DTDFVocab:Data [
+		DTDFVocab:inputTo rabbit_mq
+		DTDFVocab:inputTo influx_db
+	]
+	
+	// INSIGHTS / ACTIONS (C17)
+	instance fft_peak_insight : DTDFVocab:Insight [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Dominant frequency and amplitude extracted from the latest acceleration chunk"
+	]
+	instance dashboard : DTDFVocab:Insight [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Dashboard view of the current stream, FFT history, status, and latency"
+	]
+	instance stability_trend_insight : DTDFVocab:Insight [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Trend classification such as UP, DOWN, FLAT, or MIXED for chatter evolution"
+	]
+	instance real_time_viz : DTDFVocab:Insight [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Real-time Godot visualization of the turning machine state"
+	]
+	instance prediction_insight : DTDFVocab:Insight [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Prediction of near-future process behavior using regression models"
+	]
+	instance historical_data_insight : DTDFVocab:Insight [
+		DTDFVocab:hasTimeScale baseDesc:slower_trt
+		base:desc "Historical time-series stored in InfluxDB for analysis and reporting"
+	]
+	instance emergency_stop_verification : DTDFVocab:Insight [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Verification that the emergency stop command was reflected in the visualization state"
+	]
+	instance spindle_speed_verification : DTDFVocab:Insight [
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Verification that the spindle speed change commanded by the DT was applied"
+	]
+	instance spindle_speed_adaptation : DTDFVocab:Action [
+		DTDFVocab:IsAutomatic true
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Automatic UPDATE_NS command that reduces spindle speed when instability is confirmed"
+	]
+	instance emergency_stop_action : DTDFVocab:Action [
+		DTDFVocab:IsAutomatic true
+		DTDFVocab:hasTimeScale baseDesc:rt
+		base:desc "Automatic EMERGENCY_STOP command used when instability remains unsafe"
+	]
+	
+	// DT CHARACTERISTICS
+	instance virtual_to_physical : DTDFVocab:VirtualToPhysical [
+		base:desc "The DT sends UPDATE_NS and EMERGENCY_STOP commands through RabbitMQ so the physical turning process can reduce spindle speed or stop the run."
+	]
+	instance twinning_time_scale : DTDFVocab:TimeScale [
+		base:desc "The current implementation operates in near real-time. Synthetic process chunks are replayed periodically, typically around one decision cycle per second."
+	]
+	instance multiplcity : DTDFVocab:Multiplicity [
+		base:desc "The current architecture is one DT for one turning setup."
+	]
+	instance life_cycle_stage : DTDFVocab:LifeCycleStage [
+		base:desc "This DT supports the operation phase of machining experiments by monitoring runs and issuing adaptive commands."
+	]
+	instance constellation : DTDFVocab:Constellation [
+		base:desc "RabbitMQ links the producer, FFT, stability, PT reconfiguration, verification services, dashboard, Godot bridge, and InfluxDB into one microservice constellation."
+	]
+	instance evolution_stage : DTDFVocab:EvolutionStage [
+		base:desc "The DT evolved from domain-expert meetings and a 1DOF synthetic model to a microservice pipeline with FFT, stability checking, PT reconfiguration, dashboard, Godot visualization, and runtime verification services."
+	]
+	instance fidelity_consideration : DTDFVocab:FidelityConsideration [
+		base:desc "The current DT is validated mainly with synthetic stable and unstable datasets generated from a simplified machining model plus expert review. Full physical fidelity still depends on connecting to the real machine."
+	]
+	instance technical_connection : DTDFVocab:TechnicalConnection [
+		base:desc "At the moment the repository replays synthetic process data through RabbitMQ. Direct live connection to the physical lathe remains future work."
+	]
+	instance deployment : DTDFVocab:Deployment [
+		base:desc "The project is deployed locally. Python services run on the workstation, while RabbitMQ and InfluxDB can be started with Docker Compose."
+	]
+	instance horizontal_integration : DTDFVocab:HoriIntegration [
+		base:desc "Horizontal integration is limited to the project microservices and research tooling; the turning setup is not yet integrated with other shop-floor machines."
+	]
+	instance data_owneship_privacy : DTDFVocab:DataOwnershipPrivacy [
+		base:desc "The project uses simulated and experimental machining data only. No personal data are handled in the current prototype."
+	]
+	instance standardization : DTDFVocab:Standardization [
+		base:desc "Service communication follows AMQP through RabbitMQ and the Godot bridge uses WebSocket messages. The project can also be mapped to ISO 23247 as a manufacturing digital twin."
+	]
+	instance security_safety : DTDFVocab:SecuritySafety [
+		base:desc "Safety is addressed with adaptive spindle-speed reduction, emergency-stop actions, and verification services that check whether critical commands were actually reflected in the system state."
+	]
+}
