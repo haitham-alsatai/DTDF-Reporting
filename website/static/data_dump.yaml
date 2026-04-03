@@ -1,269 +1,315 @@
 Services :
-	safe_adaptation
-		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		sameAs : safe_adaptation
+	prediction_service
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : prediction_service
 		atStage : operation
-		enabledBy : state_estimator/optimization_algs
-		provides : controller_control
-	anomaly_detector
-		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		sameAs : anomaly_detector
-		atStage : operation
-		enabledBy : state_estimator/anomaly_detector_enabler
-		provides : anomaly_warning
+		enabledBy : influx_db/python_runtime/dash_plotly
+		provides : prediction_insight
 	real_time_viz_service
-		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
 		sameAs : real_time_viz_service
-		atStage : operation
-		enabledBy : godot
-		provides : real_time_viz
 		HasVisualization : true
-	policy_optimization
-		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		sameAs : policy_optimization
 		atStage : operation
-		enabledBy : dashboard_enabler
-		provides : controller_control
-	heater_state_estimation_service
-		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		sameAs : heater_state_estimation_service
+		enabledBy : rabbit_mq/websocket_bridge/godot
+		provides : real_time_viz
+	dashboard_service
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : dashboard_service
+		HasVisualization : true
 		atStage : operation
-		enabledBy : state_estimator
-		provides : heater_state_estimation
-	what_if_sim
-		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		sameAs : what_if_sim
+		enabledBy : rabbit_mq/influx_db/docker/dash_plotly
+		provides : dashboard
+	influx_logger_service
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : influx_logger_service
 		atStage : operation
-		enabledBy : simulator
-		provides : what_if_sim_results
+		enabledBy : rabbit_mq/influx_db/python_runtime/docker
+		provides : historical_data_insight
+	emergency_stop_verification_service
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : emergency_stop_verification_service
+		atStage : operation
+		enabledBy : rabbit_mq/websocket_bridge
+		provides : emergency_stop_verification
+	fft_service
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : fft_service
+		atStage : operation
+		enabledBy : rabbit_mq/python_runtime
+		provides : fft_peak_insight
+	pt_reconfiguration_service
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : pt_reconfiguration_service
+		atStage : operation
+		enabledBy : rabbit_mq/python_runtime
+		provides : spindle_speed_adaptation/emergency_stop_action
+	stability_check_service
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : stability_check_service
+		atStage : operation
+		enabledBy : rabbit_mq/python_runtime
+		provides : stability_trend_insight
+	spindle_speed_verification_service
+		type : NamedIndividual/Component/Thing/DTComponent/Service/FidelityThing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : spindle_speed_verification_service
+		atStage : operation
+		enabledBy : rabbit_mq/websocket_bridge
+		provides : spindle_speed_verification
 Enablers :
-	simulator
+	rabbit_mq
 		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		sameAs : simulator
-		enables : what_if_sim
-		hasInput : pt_model/controller_model/temp_readings_historical/env_model/pt_and_env_model
-	state_estimator
+		sameAs : rabbit_mq
+		enables : real_time_viz_service/dashboard_service/influx_logger_service/emergency_stop_verification_service/fft_service/pt_reconfiguration_service/stability_check_service/spindle_speed_verification_service
+		hasInput : acoustic_signal_stream/process_context_stream/acceleration_stream/cutting_force_stream/verification_events/movement_stream
+		IsCommEnabler : true
+	websocket_bridge
 		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		sameAs : state_estimator
-		enables : safe_adaptation/anomaly_detector/heater_state_estimation_service
-		hasInput : four_para_model/ANN_state_estimation_model/ANN_model/two_para_model/controller_model
-	anomaly_detector_enabler
-		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		sameAs : anomaly_detector_enabler
-		enables : anomaly_detector
-		hasInput : four_para_model/ANN_state_estimation_model/ANN_model/two_para_model
-	optimization_algs
-		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		sameAs : optimization_algs
-		enables : safe_adaptation
-		hasInput : four_para_model/ANN_state_estimation_model/temp_readings_streaming/ANN_model/two_para_model/controller_model
-	dashboard_enabler
-		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		sameAs : dashboard_enabler
-		enables : policy_optimization
-		hasInput : four_para_model/ANN_state_estimation_model/temp_readings_streaming/ANN_model/two_para_model
+		sameAs : websocket_bridge
+		enables : real_time_viz_service/emergency_stop_verification_service/spindle_speed_verification_service
+		hasInput : process_context_stream/movement_stream
 	godot
 		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
 		sameAs : godot
 		enables : real_time_viz_service
-	docker
-		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		sameAs : docker
 	influx_db
 		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
 		sameAs : influx_db
-	rabbit_mq
+		enables : prediction_service/dashboard_service/influx_logger_service
+		hasInput : process_context_stream/acceleration_stream/cutting_force_stream/fft_peak_history/stability_history/verification_events
+	python_runtime
 		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		sameAs : rabbit_mq
-		IsCommEnabler : true
+		sameAs : python_runtime
+		enables : prediction_service/influx_logger_service/fft_service/pt_reconfiguration_service/stability_check_service
+		hasInput : process_model/one_dof_model/stability_trend_model/regression_prediction_model/fft_model
+	docker
+		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
+		sameAs : docker
+		enables : dashboard_service/influx_logger_service
+	dash_plotly
+		type : NamedIndividual/Component/Thing/DTComponent/Enabler/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
+		sameAs : dash_plotly
+		enables : prediction_service/dashboard_service
+		hasInput : fft_peak_history/stability_history/one_dof_model/regression_prediction_model
 Models :
-	four_para_model
+	process_model
 		type : NamedIndividual/Component/Thing/DTComponent/Model/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		file_loc_str : models/plant_models/four_parameters_model/four_parameter_model.py
-		sameAs : four_para_model
-		inputTo : state_estimator/anomaly_detector_enabler/optimization_algs/dashboard_enabler
-	pt_model
+		sameAs : process_model
+		inputTo : python_runtime
+	one_dof_model
 		type : NamedIndividual/Component/Thing/DTComponent/Model/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : pt_model
-		inputTo : simulator
-	ANN_state_estimation_model
+		sameAs : one_dof_model
+		inputTo : python_runtime/dash_plotly
+	stability_trend_model
 		type : NamedIndividual/Component/Thing/DTComponent/Model/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : ANN_state_estimation_model
-		inputTo : state_estimator/anomaly_detector_enabler/optimization_algs/dashboard_enabler
-	ANN_model
+		sameAs : stability_trend_model
+		inputTo : python_runtime
+	regression_prediction_model
 		type : NamedIndividual/Component/Thing/DTComponent/Model/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : ANN_model
-		inputTo : state_estimator/anomaly_detector_enabler/optimization_algs/dashboard_enabler
-	two_para_model
+		sameAs : regression_prediction_model
+		inputTo : python_runtime/dash_plotly
+	fft_model
 		type : NamedIndividual/Component/Thing/DTComponent/Model/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : two_para_model
-		inputTo : state_estimator/anomaly_detector_enabler/optimization_algs/dashboard_enabler
-	controller_model
-		type : NamedIndividual/Component/Thing/DTComponent/Model/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : controller_model
-		inputTo : simulator/state_estimator/optimization_algs
-	env_model
-		type : NamedIndividual/Component/Thing/DTComponent/Model/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : env_model
-		inputTo : simulator
-	pt_and_env_model
-		type : NamedIndividual/Component/Thing/DTComponent/Model/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : pt_and_env_model
-		inputTo : simulator
+		sameAs : fft_model
+		inputTo : python_runtime
 ProvidedThings :
-	dashboard_viz
-		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/ImplementationThing/ProvidedThing/TimeScaleThing/ConceptInstance
-		hasTimeScale : slower_trt
-		sameAs : dashboard_viz
-	anomaly_warning
-		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/ImplementationThing/ProvidedThing/TimeScaleThing/ConceptInstance
-		hasTimeScale : slower_trt
-		desc : anomaly detection
-		sameAs : anomaly_warning
-		providedBy : anomaly_detector
-	real_time_viz
-		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/ImplementationThing/ProvidedThing/TimeScaleThing/ConceptInstance
+	prediction_insight
+		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/ConceptInstance
 		hasTimeScale : rt
-		desc : 3D visualization of the current state
+		desc : Prediction of near-future process behavior using regression models
+		sameAs : prediction_insight
+		providedBy : prediction_service
+	real_time_viz
+		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/ConceptInstance
+		hasTimeScale : rt
+		desc : Real-time Godot visualization of the turning machine state
 		sameAs : real_time_viz
 		providedBy : real_time_viz_service
 	dashboard
-		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/ImplementationThing/ProvidedThing/TimeScaleThing/ConceptInstance
+		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/ConceptInstance
 		hasTimeScale : rt
-		desc : dashboard visualization of the current state and historical data
+		desc : Dashboard view of the current stream, FFT history, status, and latency
 		sameAs : dashboard
-	heater_state_estimation
-		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/ImplementationThing/ProvidedThing/TimeScaleThing/ConceptInstance
+		providedBy : dashboard_service
+	emergency_stop_verification
+		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/ConceptInstance
 		hasTimeScale : rt
-		desc : state estimation of the heater
-		sameAs : heater_state_estimation
-		providedBy : heater_state_estimation_service
-	what_if_sim_results
-		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/ImplementationThing/ProvidedThing/TimeScaleThing/ConceptInstance
-		hasTimeScale : faster_trt
-		desc :  what-if analysis for future behavior under different controller configurations
-		sameAs : what_if_sim_results
-		providedBy : what_if_sim
-	controller_control
-		type : NamedIndividual/Component/ConnectionComponent/Action/Thing/ContainedElement/DescribedThing/ImplementationThing/ProvidedThing/TimeScaleThing/AutomaticEnabledThing/ConceptInstance
+		desc : Verification that the emergency stop command was reflected in the visualization state
+		sameAs : emergency_stop_verification
+		providedBy : emergency_stop_verification_service
+	fft_peak_insight
+		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/ConceptInstance
 		hasTimeScale : rt
-		desc : control policy updates to the PT
-		sameAs : controller_control
-		providedBy : safe_adaptation/policy_optimization
-	commands
-		type : NamedIndividual/Component/ConnectionComponent/Action/Thing/ContainedElement/DescribedThing/ImplementationThing/ProvidedThing/TimeScaleThing/AutomaticEnabledThing/ConceptInstance
+		desc : Dominant frequency and amplitude extracted from the latest acceleration chunk
+		sameAs : fft_peak_insight
+		providedBy : fft_service
+	spindle_speed_adaptation
+		type : NamedIndividual/Component/ConnectionComponent/Action/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/AutomaticEnabledThing/ConceptInstance
 		hasTimeScale : rt
 		IsAutomatic : true
-		sameAs : commands
+		desc : Automatic UPDATE_NS command that reduces spindle speed when instability is confirmed
+		sameAs : spindle_speed_adaptation
+		providedBy : pt_reconfiguration_service
+	spindle_speed_verification
+		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/ConceptInstance
+		hasTimeScale : rt
+		desc : Verification that the spindle speed change commanded by the DT was applied
+		sameAs : spindle_speed_verification
+		providedBy : spindle_speed_verification_service
+	emergency_stop_action
+		type : NamedIndividual/Component/ConnectionComponent/Action/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/AutomaticEnabledThing/ConceptInstance
+		hasTimeScale : rt
+		IsAutomatic : true
+		desc : Automatic EMERGENCY_STOP command used when instability remains unsafe
+		sameAs : emergency_stop_action
+		providedBy : pt_reconfiguration_service
+	stability_trend_insight
+		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/ConceptInstance
+		hasTimeScale : rt
+		desc : Trend classification such as UP, DOWN, FLAT, or MIXED for chatter evolution
+		sameAs : stability_trend_insight
+		providedBy : stability_check_service
+	historical_data_insight
+		type : NamedIndividual/Component/ConnectionComponent/Thing/Insight/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ProvidedThing/ConceptInstance
+		hasTimeScale : slower_trt
+		desc : Historical time-series stored in InfluxDB for analysis and reporting
+		sameAs : historical_data_insight
+		providedBy : influx_logger_service
 Data transmitted :
-	controller_state_trans
-		type : NamedIndividual/DataTransmitted/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/AutomaticEnabledThing/ConceptInstance
+	accel_chunks_trans
+		type : NamedIndividual/DataTransmitted/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/AutomaticEnabledThing/ConceptInstance
+		hasTimeScale : rt
+		producedFrom : accelerometer
+		IsAutomatic : true
+		desc : Streaming acceleration chunks published to RabbitMQ for FFT processing
+		sameAs : accel_chunks_trans
+		asData : acceleration_stream
+	acoustic_signal_trans
+		type : NamedIndividual/DataTransmitted/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/AutomaticEnabledThing/ConceptInstance
+		hasTimeScale : rt
+		producedFrom : microphone
+		IsAutomatic : true
+		desc : Sound measurements used to observe chatter behavior
+		sameAs : acoustic_signal_trans
+		asData : acoustic_signal_stream
+	cutting_force_trans
+		type : NamedIndividual/DataTransmitted/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/AutomaticEnabledThing/ConceptInstance
+		hasTimeScale : rt
+		producedFrom : dynamometer
+		IsAutomatic : true
+		desc : Force measurements captured from the machining process
+		sameAs : cutting_force_trans
+		asData : cutting_force_stream
+	movement_state_trans
+		type : NamedIndividual/DataTransmitted/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/AutomaticEnabledThing/ConceptInstance
 		hasTimeScale : rt
 		IsAutomatic : true
-		sameAs : controller_state_trans
-		asData : controller_state
-	temp_readings_trans
-		type : NamedIndividual/DataTransmitted/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/AutomaticEnabledThing/ConceptInstance
+		desc : Movement and position values used by the Godot visualization
+		sameAs : movement_state_trans
+		asData : movement_stream
+	process_context_trans
+		type : NamedIndividual/DataTransmitted/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/AutomaticEnabledThing/ConceptInstance
 		hasTimeScale : rt
-		producedFrom : temp_sensor_1/temp_sensor_2/temp_sensor_3
 		IsAutomatic : true
-		sameAs : temp_readings_trans
-		asData : temp_readings_streaming
+		desc : Average width of cut and spindle speed context sent with each run
+		sameAs : process_context_trans
+		asData : process_context_stream
 Sensors :
-	temp_sensor_1
-		type : NamedIndividual/Component/SensingComponent/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		sameAs : temp_sensor_1
-		producedData : temp_readings_trans
-	temp_sensor_2
-		type : NamedIndividual/Component/SensingComponent/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		sameAs : temp_sensor_2
-		producedData : temp_readings_trans
-	temp_sensor_3
-		type : NamedIndividual/Component/SensingComponent/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		sameAs : temp_sensor_3
-		producedData : temp_readings_trans
+	accelerometer
+		type : NamedIndividual/SensingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : accelerometer
+		producedData : accel_chunks_trans
+	microphone
+		type : NamedIndividual/SensingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : microphone
+		producedData : acoustic_signal_trans
+	dynamometer
+		type : NamedIndividual/SensingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		sameAs : dynamometer
+		producedData : cutting_force_trans
 System :
-	controller
-		type : NamedIndividual/ActingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		desc : Controls the fan and heater
-		sameAs : controller
-		isContainedIn : incubator
-	fan
-		type : NamedIndividual/ActingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		desc : Circulates air throughout box
-		sameAs : fan
-		isContainedIn : incubator
-	heater
-		type : NamedIndividual/ActingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		desc : Raises the temperature of surrounding air
-		sameAs : heater
-		isContainedIn : incubator
-	power_supply
-		type : NamedIndividual/ActingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/ImplementationThing/TimeScaleThing/ConceptInstance
-		desc : Powers electrical components
-		sameAs : power_supply
-		isContainedIn : incubator
+	chuck
+		type : NamedIndividual/SystemComponent/Component/Thing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
+		desc : Workholding component that grips the workpiece
+		sameAs : chuck
+		isContainedIn : orthogonal_turning_cell
+	cutting_tool
+		type : NamedIndividual/SystemComponent/Component/Thing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
+		desc : Single-point insert used to cut the workpiece
+		sameAs : cutting_tool
+		isContainedIn : orthogonal_turning_cell
+	feed_axis
+		type : NamedIndividual/ActingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		desc : Executes the tool feed motion during the turning pass
+		sameAs : feed_axis
+		isContainedIn : orthogonal_turning_cell
+	mazak_lathe
+		type : NamedIndividual/SystemComponent/Component/Thing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
+		desc : Mazak QT-Nexus-200 lathe used for the orthogonal turning experiment
+		sameAs : mazak_lathe
+		isContainedIn : orthogonal_turning_cell
+	spindle_drive
+		type : NamedIndividual/ActingComponent/Component/ConnectionComponent/Thing/ContainedElement/DescribedThing/TimeScaleThing/ImplementationThing/ConceptInstance
+		desc : Drives spindle rotation and can be slowed down when instability is confirmed
+		sameAs : spindle_drive
+		isContainedIn : orthogonal_turning_cell
+	workpiece
+		type : NamedIndividual/SystemComponent/Component/Thing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
+		desc : Cylindrical metal sample, such as AL 7075, being machined
+		sameAs : workpiece
+		isContainedIn : orthogonal_turning_cell
 System environnement :
-	surface
+	machine_bed
 		type : NamedIndividual/Component/Thing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		desc : Where the incubator is placed
-		sameAs : surface
-		isContainedIn : room
-	surrounding_air
+		desc : Mechanical support structure for the lathe setup
+		sameAs : machine_bed
+		isContainedIn : machining_environment
+	workshop_air
 		type : NamedIndividual/Component/Thing/ContainedElement/DescribedThing/ImplementationThing/ConceptInstance
-		desc : Heat sink
-		sameAs : surrounding_air
-		isContainedIn : room
+		desc : Ambient shop-floor air surrounding the machine
+		sameAs : workshop_air
+		isContainedIn : machining_environment
 Data :
-	temp_readings_streaming
+	acoustic_signal_stream
 		type : NamedIndividual/Component/Thing/DTComponent/Data/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : temp_readings_streaming
-		inputTo : optimization_algs/dashboard_enabler
-		fromData : temp_readings_trans
-	temp_readings_historical
+		sameAs : acoustic_signal_stream
+		fromData : acoustic_signal_trans
+		inputTo : rabbit_mq
+	process_context_stream
 		type : NamedIndividual/Component/Thing/DTComponent/Data/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : temp_readings_historical
-		inputTo : simulator
-	controller_state
+		sameAs : process_context_stream
+		fromData : process_context_trans
+		inputTo : rabbit_mq/websocket_bridge/influx_db
+	acceleration_stream
 		type : NamedIndividual/Component/Thing/DTComponent/Data/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
-		sameAs : controller_state
-		fromData : controller_state_trans
+		sameAs : acceleration_stream
+		fromData : accel_chunks_trans
+		inputTo : rabbit_mq/influx_db
+	cutting_force_stream
+		type : NamedIndividual/Component/Thing/DTComponent/Data/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
+		sameAs : cutting_force_stream
+		fromData : cutting_force_trans
+		inputTo : rabbit_mq/influx_db
+	fft_peak_history
+		type : NamedIndividual/Component/Thing/DTComponent/Data/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
+		sameAs : fft_peak_history
+		inputTo : influx_db/dash_plotly
+	stability_history
+		type : NamedIndividual/Component/Thing/DTComponent/Data/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
+		sameAs : stability_history
+		inputTo : influx_db/dash_plotly
+	verification_events
+		type : NamedIndividual/Component/Thing/DTComponent/Data/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
+		sameAs : verification_events
+		inputTo : rabbit_mq/influx_db
+	movement_stream
+		type : NamedIndividual/Component/Thing/DTComponent/Data/FidelityThing/ContainedElement/DescribedThing/ImplementationThing/Input/ConceptInstance
+		sameAs : movement_stream
+		fromData : movement_state_trans
+		inputTo : rabbit_mq/websocket_bridge
 Rabbit exchange :
-	incubator_exchange
-		type : NamedIndividual/ExchangeName/Thing/ConceptInstance
-		exchange_name_str : Incubator_AMQP
-		sameAs : incubator_exchange
+
 Rabbit route :
-	incubator_routing_key
-		type : NamedIndividual/RoutingKey/Thing/ConceptInstance
-		exchange : incubator_exchange
-		routing_key_str : incubator.record.driver.state
-		sameAs : incubator_routing_key
+
 Rabbit source :
-	incubator_source
-		type : NamedIndividual/Source/Thing/ConceptInstance
-		routeKey : incubator_routing_key
-		source_str : low_level_driver
-		sameAs : incubator_source
+
 Rabbit message listener :
-	sensor1ML
-		type : NamedIndividual/MessageListener/Thing/ConceptInstance
-		route : incubator_source
-		sourceComponent : temp_sensor_1
-		MLSource : t2
-		MLTarget : temp_sensor_1
-		sameAs : sensor1ML
-	sensor2ML
-		type : NamedIndividual/MessageListener/Thing/ConceptInstance
-		route : incubator_source
-		sourceComponent : temp_sensor_2
-		MLSource : t2
-		MLTarget : temp_sensor_2
-		sameAs : sensor2ML
-	sensor3ML
-		type : NamedIndividual/MessageListener/Thing/ConceptInstance
-		route : incubator_source
-		sourceComponent : temp_sensor_3
-		MLSource : t3
-		MLTarget : temp_sensor_3
-		sameAs : sensor3ML
